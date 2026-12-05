@@ -1,9 +1,9 @@
 (function () {
-  const STORAGE_KEY = 'yds_akademi_state_v2';
+  const STORAGE_KEY = 'yds_akademi_state_v3';
   const DEFAULT_LETTER = {
-    to: 'Canım Sevgilim, Geleceğin Akademisyeni',
-    body: `İlahiyat fakültesindeki emeklerinin yanına şimdi çok özel bir hedef ekliyoruz: İlk YDS sınavında 80+ puan ve hayalindeki Yüksek Lisans kapısı.\n\nKlasik Arapça birikimin zaten çok güçlü; burada seninle o birikimi modern Arapça hızına ve ÖSYM soru eleme refleksine dönüştüreceğiz. Her çözdüğün soruda yapıyı görecek, yanlışlarından korkmadan üstüne gidecek ve adım adım zirveye çıkacaksın.\n\nBu platform sadece çıkmış sorular değil; her sorunun yanında seninle yürüyen tatlı bir yol arkadaşı. Yorulduğunda nefes al, yapamadığında stratejiye bak—ben her zaman yanındayım.`,
-    sign: 'Seni çok seven Koçun ♡'
+    to: 'Canım Merve’mm',
+    body: `İlahiyat’taki bütün emeklerinin yanına bu yıl çok güzel bir hayal daha ekliyoruz: Yüksek lisans hedefin için hak ettiğin o yüksek YDS puanını almak.\n\nSenin azmine, zekâna ve temel Arapça birikimine en başından beri çok güveniyorum. Bu platformu da sadece çıkmış soruları çözmen için değil; yorulduğunda nefes alman, takıldığında yolunu kolayca bulman ve her adımda yalnız olmadığını hissetmen için sana özel hazırladım.\n\nZorlandığın her soruda, sıkıldığın her anda ben hep yanı başındayım. Küçük adımlarla ama hiç vazgeçmeden, bu yıl o yüksek puanı da yüksek lisans kapısını da birlikte açacağız. Sana çok inanıyorum.`,
+    sign: 'Seni çok seven Eren’in ♡'
   };
 
   let state = loadState();
@@ -25,9 +25,10 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yds_akademi_state_v1');
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yds_akademi_state_v2') || localStorage.getItem('yds_akademi_state_v1');
       if (raw) {
         const p = JSON.parse(raw);
+        const isV3 = !!localStorage.getItem(STORAGE_KEY);
         return {
           answers: p.answers || {},
           reviewBox: p.reviewBox || [],
@@ -35,8 +36,8 @@
           notes: p.notes || {},
           topicStatus: p.topicStatus || {},
           habits: p.habits || {},
-          letter: p.letter || DEFAULT_LETTER,
-          letterSeen: !!p.letterSeen
+          letter: (isV3 && p.letter) ? p.letter : DEFAULT_LETTER,
+          letterSeen: isV3 ? !!p.letterSeen : false
         };
       }
     } catch (e) {}
