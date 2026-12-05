@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#7D3152" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>El-Mîzân 🌸 Sana Özel YDS Arapça Akademisi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- AÇILIŞ MEKTUBU KATMANI -->
+  <div id="letterOverlay" class="letter-overlay">
+    <div class="envelope-card">
+      <div class="wax-seal">♡</div>
+      <div class="letter-tag">İlahiyat 3'ten Yüksek Lisansa · Sana Özel</div>
+
+      <div id="letterReadView">
+        <h2 id="letterToDisplay" class="letter-title"></h2>
+        <div id="letterBodyDisplay" class="letter-body"></div>
+        <div id="letterSignDisplay" class="letter-sign"></div>
+        <div class="letter-actions" style="margin-top:22px;">
+          <button class="btn btn-primary" onclick="closeLetter()">🌸 Çalışma Masasına Geç</button>
+          <button class="btn btn-outline" onclick="toggleLetterEdit()">✎ Mektubu Kişiselleştir</button>
+        </div>
+      </div>
+
+      <div id="letterEditView" class="hidden">
+        <h2 class="letter-title">Mektubu Kişiselleştir</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+          <input id="editLetterTo" type="text" placeholder="Hitap (örn. Canım Sevgilim)" />
+          <textarea id="editLetterBody" rows="6" placeholder="Motivasyon notun..."></textarea>
+          <input id="editLetterSign" type="text" placeholder="İmza (örn. Seni çok seven Koçun ♡)" />
+        </div>
+        <div class="letter-actions">
+          <button class="btn btn-primary" onclick="saveLetterEdit()">Kaydet &amp; Mektuba Dön</button>
+          <button class="btn btn-outline" onclick="toggleLetterEdit()">Vazgeç</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÜST NAVİGASYON -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem">✿</div>
+        <div>
+          <h1>El-Mîzân · YDS Akademisi</h1>
+          <span>20 Çıkmış Sınav · 80+ Puan &amp; Yüksek Lisans Yolu</span>
+        </div>
+      </div>
+
+      <div class="mode-tabs">
+        <button id="tabStudent" class="mode-tab active" onclick="switchMainMode('student')">🌸 Soru Çöz</button>
+        <button id="tabTopics" class="mode-tab" onclick="switchMainMode('topics')">🎀 Konu Takibi</button>
+        <button id="tabCoach" class="mode-tab" onclick="switchMainMode('coach')">🧭 Koç &amp; Oran</button>
+      </div>
+
+      <div class="topbar-right">
+        <span id="headerScorePill" class="score-pill">Tahmini Puan: 0.0</span>
+        <button class="btn btn-outline btn-sm" onclick="openLetter()">💌 Mektubum</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- GÜNLÜK MİKRO HEDEF ŞERİDİ -->
+    <div class="daily-strip">
+      <div>
+        <strong style="color:var(--plum);font-size:0.92rem;">Bugünün Mikro Hedefleri</strong>
+        <span style="display:block;font-size:0.76rem;color:var(--muted);">Tükenmeden, küçük adımlarla büyük fark yarat ✨</span>
+      </div>
+      <div id="dailyHabitPills" class="habit-pills"></div>
+    </div>
+
+    <!-- ÖĞRENCİ MODU -->
+    <section id="studentView">
+      <div class="controls-card">
+        <div class="control-group">
+          <label for="examSelect">Sınav:</label>
+          <select id="examSelect" onchange="onExamChange(this.value)"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="catFilterSelect">Konu:</label>
+          <select id="catFilterSelect" onchange="onCategoryChange(this.value)"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="studyModeSelect">Mod:</label>
+          <select id="studyModeSelect" onchange="onStudyModeChange(this.value)">
+            <option value="study">Çalışma (Anında Analiz)</option>
+            <option value="exam">Deneme (Sınav Simülasyonu)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span id="timerDisplay" class="timer-box">02:30:00</span>
+          <button id="timerToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTimer()">Başlat</button>
+          <button class="btn btn-outline btn-sm" onclick="setTimerPreset(25)" title="25 Dk Odaklanma">🍅 25 Dk</button>
+          <button class="btn btn-outline btn-sm" onclick="setTimerPreset(150)" title="150 Dk Tam Sınav">150 Dk</button>
+        </div>
+      </div>
+
+      <!-- METİN TABANLI İNTERAKTİF SINAV ALANI (2013–2018) -->
+      <div id="textSolverArea" class="workspace-grid">
+        <div>
+          <div id="questionContentArea" class="card"></div>
+          <div class="card" style="margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong style="font-size:0.85rem;color:var(--plum);">Soru Gezgini</strong>
+              <span style="font-size:0.74rem;color:var(--muted);">Yeşil: Doğru · Kırmızı: Yanlış · Pembe: Aktif</span>
+            </div>
+            <div id="questionGrid" class="q-grid"></div>
+          </div>
+        </div>
+
+        <aside class="card analysis-card">
+          <div id="analysisContentArea"></div>
+        </aside>
+      </div>
+
+      <!-- KİTAPÇIK GÖRÜNÜMLÜ SINAV ALANI (2019–2025) -->
+      <div id="scanSolverArea" class="workspace-grid hidden">
+        <div class="card" style="padding:14px;">
+          <div class="scan-viewer">
+            <div class="scan-toolbar">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn btn-sm btn-gold" onclick="navScanPage(-1)">← Önceki</button>
+                <span id="scanPageLabel" style="font-size:0.82rem;font-weight:600;">Sayfa 1</span>
+                <button class="btn btn-sm btn-gold" onclick="navScanPage(1)">Sonraki →</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-outline" style="color:#FFF;border-color:#775;" onclick="zoomScan(-0.15)">−</button>
+                <button class="btn btn-sm btn-outline" style="color:#FFF;border-color:#775;" onclick="zoomScan(0.15)">+</button>
+              </div>
+            </div>
+            <div class="scan-img-wrap">
+              <img id="scanPageImg" src="" alt="ÖSYM YDS Arapça Kitapçık Sayfası" />
+            </div>
+          </div>
+        </div>
+
+        <aside class="card analysis-card">
+          <div id="scanOpticArea"></div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+            <strong style="font-size:0.8rem;color:var(--plum);">1–80 Optik İşaretleme</strong>
+            <div id="scanQuestionGrid" class="q-grid" style="grid-template-columns:repeat(8,1fr);"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- KONU TAKİBİ SEKMESİ -->
+    <section id="topicsView" class="hidden">
+      <div class="card">
+        <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.65rem;">🎀 YDS Arapça Konu &amp; Strateji Takip Çizelgesi</h2>
+        <p style="margin:0 0 18px;font-size:0.88rem;color:var(--muted);">
+          Her konunun yanındaki durum butonuna dokunarak ilerlemeni işaretle; istediğin konudan tek tıkla çıkmış soru çözmeye başla.
+        </p>
+        <div id="topicTrackerList"></div>
+      </div>
+    </section>
+
+    <!-- KOÇ & ANALİTİK MODU -->
+    <section id="coachView" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Toplam Çözülen</div>
+          <div id="dashTotalSolved" class="stat-val">0</div>
+          <div class="stat-sub">20 sınav havuzu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Başarı Oranı</div>
+          <div id="dashAccuracy" class="stat-val">%0</div>
+          <div class="stat-sub">Hedef: %80+ (64+ Net)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tahmini Puan</div>
+          <div id="dashEstScore" class="stat-val">0.0</div>
+          <div class="stat-sub">Yüksek Lisans: 55–80+</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tekrar Kutusu</div>
+          <div id="dashReviewCount" class="stat-val">0</div>
+          <div class="stat-sub">3-7-14-30. Gün</div>
+        </div>
+      </div>
+
+      <div class="coach-grid">
+        <div class="card">
+          <h3 class="serif" style="margin:0 0 12px;font-size:1.45rem;color:var(--plum);">10 Soru Tipi Oransal Takip</h3>
+          <div id="categoryBreakdown"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="serif" style="margin:0 0 12px;font-size:1.45rem;color:var(--plum);">Hangi Konu &amp; Stratejiye Çalışmalı?</h3>
+          <div id="coachRecommendations"></div>
+
+          <div style="margin-top:16px;padding:14px;background:var(--bg-soft);border-radius:14px;font-size:0.83rem;">
+            <strong style="color:var(--plum);display:block;margin-bottom:6px;">Bilimsel Takip Protokolü</strong>
+            <div>• <strong>Aralıklı Tekrar:</strong> Yanlış sorular 3., 7., 14. ve 30. günlerde "Tekrar Kutusu"ndan çözülür.</div>
+            <div style="margin-top:4px;">• <strong>Günlük Paragraf:</strong> Haftada 5 gün, günde 2 modern Arapça paragraf tahlil edilir.</div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="exportProgress()">⬇ İlerlemeyi İndir (JSON)</button>
+            <button class="btn btn-outline btn-sm" onclick="resetProgress()">Verileri Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBİL ALT NAVİGASYON (Redmi Telefon & Samsung Tablet) -->
+  <nav class="mobile-bottom-nav">
+    <button id="mobTabStudent" class="mob-nav-btn active" onclick="switchMainMode('student')">
+      <span class="mob-nav-icon">🌸</span>
+      <span>Soru Çöz</span>
+    </button>
+    <button id="mobTabTopics" class="mob-nav-btn" onclick="switchMainMode('topics')">
+      <span class="mob-nav-icon">🎀</span>
+      <span>Konu Takibi</span>
+    </button>
+    <button id="mobTabCoach" class="mob-nav-btn" onclick="switchMainMode('coach')">
+      <span class="mob-nav-icon">🧭</span>
+      <span>Oran &amp; Koç</span>
+    </button>
+    <button class="mob-nav-btn" onclick="openLetter()">
+      <span class="mob-nav-icon">💌</span>
+      <span>Mektubum</span>
+    </button>
+  </nav>
+
+  <script src="data/exams_data.js"></script>
+  <script src="data/strategy_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
