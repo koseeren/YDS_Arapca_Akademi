@@ -104,6 +104,12 @@
     state.letterSeen = true;
     saveState();
     document.getElementById('letterOverlay').classList.add('hidden');
+    const activeSec = document.getElementById(activeMode + 'View');
+    if (activeSec) {
+      activeSec.classList.remove('page-turn-in');
+      void activeSec.offsetWidth;
+      activeSec.classList.add('page-turn-in');
+    }
   };
   window.toggleLetterEdit = function () {
     document.getElementById('letterReadView').classList.toggle('hidden');
@@ -183,7 +189,15 @@
     ['student', 'pomo', 'planner', 'topics', 'coach'].forEach(m => {
       document.getElementById('tab' + m.charAt(0).toUpperCase() + m.slice(1))?.classList.toggle('active', mode === m);
       document.getElementById('mobTab' + m.charAt(0).toUpperCase() + m.slice(1))?.classList.toggle('active', mode === m);
-      document.getElementById(m + 'View')?.classList.toggle('hidden', mode !== m);
+      const sec = document.getElementById(m + 'View');
+      if (sec) {
+        sec.classList.toggle('hidden', mode !== m);
+        if (mode === m) {
+          sec.classList.remove('page-turn-in');
+          void sec.offsetWidth;
+          sec.classList.add('page-turn-in');
+        }
+      }
     });
     if (mode === 'pomo') renderPomoStudio();
     if (mode === 'planner') renderPlannerView();
@@ -1010,6 +1024,30 @@
     renderFlashcard();
   };
 
+  function renderExamCountdown() {
+    const now = new Date();
+    const examDate = new Date('2027-07-03T13:45:00+03:00');
+    const appStart = new Date('2027-06-15T00:00:00+03:00');
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const daysLeft = Math.max(0, Math.ceil((examDate - now) / msPerDay));
+    const weeksLeft = Math.max(1, Math.round(daysLeft / 7));
+    const appDaysLeft = Math.max(0, Math.ceil((appStart - now) / msPerDay));
+
+    const badgeEl = document.getElementById('countdownDaysBadge');
+    if (badgeEl) badgeEl.textContent = `${daysLeft} Gün Kaldı (${weeksLeft} Hafta)`;
+
+    const appEl = document.getElementById('appCountdownText');
+    if (appEl) {
+      appEl.textContent = appDaysLeft > 0 ? `Başvuruya ${appDaysLeft} gün var` : 'Başvuru dönemi aktif!';
+    }
+
+    const paceEl = document.getElementById('countdownPaceBox');
+    if (paceEl) {
+      const qPerWeek = Math.ceil(1600 / weeksLeft);
+      paceEl.innerHTML = `📅 Tempo Önerisi:<br>Haftada ~${qPerWeek} çıkmış soru ile 20 sınavın tamamı yetişir`;
+    }
+  }
+
   function init() {
     const examSelect = document.getElementById('examSelect');
     examSelect.innerHTML = window.YDS_EXAMS.map(e => {
@@ -1025,6 +1063,7 @@
       ${window.YDS_CATEGORIES.map(c => `<option value="${c.id}">${c.name} (${c.range[0]}–${c.range[1]})</option>`).join('')}
     `;
 
+    renderExamCountdown();
     renderLetter();
     if (state.letterSeen) document.getElementById('letterOverlay').classList.add('hidden');
     updateTimerDisplay();
