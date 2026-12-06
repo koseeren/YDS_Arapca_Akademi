@@ -55,6 +55,7 @@
 
       <div class="mode-tabs">
         <button id="tabStudent" class="mode-tab active" onclick="switchMainMode('student')">🌸 Soru Çöz</button>
+        <button id="tabPomo" class="mode-tab" onclick="switchMainMode('pomo')">🍅 50-40-30 Odak</button>
         <button id="tabPlanner" class="mode-tab" onclick="switchMainMode('planner')">🗓️ Plan &amp; Kitaplık</button>
         <button id="tabTopics" class="mode-tab" onclick="switchMainMode('topics')">🎀 Konu Takibi</button>
         <button id="tabCoach" class="mode-tab" onclick="switchMainMode('coach')">🧭 Koç &amp; Oran</button>
@@ -160,7 +161,7 @@
     <section id="plannerView" class="hidden">
       <div class="controls-card">
         <div class="control-group">
-          <label for="semesterModeSelect">Dönem Yoğunluğu:</label>
+          <label for="semesterModeSelect">Dönem:</label>
           <select id="semesterModeSelect" onchange="renderPlannerView()">
             <option value="normal">Normal Fakülte Haftası</option>
             <option value="exam">Vize / Final Haftası (Mikro Koruma)</option>
@@ -168,28 +169,119 @@
           </select>
         </div>
         <div class="control-group">
-          <label for="dailyMinsSelect">Günlük Süre:</label>
+          <label for="dailyMinsSelect">Süre:</label>
           <select id="dailyMinsSelect" onchange="renderPlannerView()">
-            <option value="45">45 Dk (Yoğun Gün)</option>
-            <option value="90" selected>90 Dk (İdeal Tempo)</option>
-            <option value="150">150 Dk (Tam Kamp)</option>
+            <option value="45">45 Dk</option>
+            <option value="90" selected>90 Dk</option>
+            <option value="150">150 Dk</option>
           </select>
         </div>
         <div class="control-group">
           <span id="weeklyPlanProgressPill" class="score-pill">Haftalık İlerleme: %0</span>
+          <button class="btn btn-sm btn-outline" onclick="exportCustomPlan()">📋 Planı Kopyala</button>
+          <button class="btn btn-sm btn-outline" onclick="importCustomPlanPrompt()">📥 Plan Yükle</button>
         </div>
       </div>
 
       <div class="coach-grid">
         <div class="card">
-          <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.55rem;">🗓️ Kişisel Haftalık Çalışma Planın</h2>
-          <p style="margin:0 0 14px;font-size:0.84rem;color:var(--muted);">Tamamladığın her bloğa dokunarak işaretle; plan fakülte yoğunluğuna göre otomatik güncellenir.</p>
+          <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.5rem;">🗓️ Pro Haftalık Planlayıcı</h2>
+          <p style="margin:0 0 12px;font-size:0.82rem;color:var(--muted);">Hazır planı kullan veya aşağıdan kendi özel görevini ekle; Merve dokundukça işaretlenir.</p>
+          <div style="background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <strong style="font-size:0.82rem;color:var(--plum);display:block;margin-bottom:8px;">+ Haftalık Plana Özel Görev Ekle</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="newTaskDay">
+                <option>Pazartesi</option><option>Salı</option><option>Çarşamba</option>
+                <option>Perşembe</option><option>Cuma</option><option>Cumartesi</option><option>Pazar</option>
+              </select>
+              <input id="newTaskTitle" type="text" placeholder="Görev (ör. Yoldaki İşaretler Ünite 3)" style="flex:1;min-width:170px;" />
+              <input id="newTaskDetail" type="text" placeholder="Not / Süre (ör. 40 dk + 15 soru)" style="flex:1;min-width:150px;" />
+              <button class="btn btn-sm btn-primary" onclick="addCustomPlanTask()">Ekle</button>
+            </div>
+          </div>
           <div id="weeklyPlanList"></div>
         </div>
         <div class="card">
-          <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.55rem;">📚 Kitaplığının YDS Yol Haritası</h2>
-          <p style="margin:0 0 14px;font-size:0.84rem;color:var(--muted);">Kitaplığındaki eserlerin YDS’ye doğrudan etkisine göre öncelik sırası:</p>
+          <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.5rem;">📚 Kitaplığım &amp; İlerleme</h2>
+          <p style="margin:0 0 12px;font-size:0.82rem;color:var(--muted);">Ünite/bölüm ilerlemeni takip et veya yeni kitap ekle:</p>
+          <div style="background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <strong style="font-size:0.82rem;color:var(--plum);display:block;margin-bottom:8px;">+ Yeni Kitap / PDF Kaynağı Ekle</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="newBookTitle" type="text" placeholder="Kitap / PDF Adı" style="flex:1;min-width:160px;" />
+              <input id="newBookUnits" type="text" placeholder="Toplam Ünite/Bölüm (ör. 12)" style="width:160px;" />
+              <button class="btn btn-sm btn-primary" onclick="addCustomBook()">Kitap Ekle</button>
+            </div>
+          </div>
           <div id="bookLibraryList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 50-40-30 POMODORO & AKTİF HATIRLAMA STÜDYOSU -->
+    <section id="pomoView" class="hidden">
+      <div class="pomo-studio-grid">
+        <div class="card" style="text-align:center;">
+          <h2 class="serif" style="margin:0 0 4px;color:var(--plum);font-size:1.6rem;">🍅 50 · 40 · 30 Akıllı Pomodoro</h2>
+          <p style="margin:0 0 12px;font-size:0.8rem;color:var(--muted);">Otomatik 50 dk → 40 dk → 30 dk döngüsü · Tüm veriler kaydedilir</p>
+
+          <div id="pomoRoundsBar" class="pomo-rounds-bar"></div>
+
+          <div class="pomo-ring-wrap">
+            <svg class="pomo-ring-svg" viewBox="0 0 220 220">
+              <circle class="pomo-ring-bg" cx="110" cy="110" r="96"></circle>
+              <circle id="pomoRingFg" class="pomo-ring-fg" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="pomo-ring-center">
+              <div id="pomoBigTime" class="pomo-big-time">50:00</div>
+              <div id="pomoPhaseTag" class="pomo-phase-tag">1. Tur · Odaklanma</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <input id="pomoTopicInput" type="text" placeholder="Bu turda ne çalışıyorsun? (ör. Bağlaçlar / Paragraf)" style="width:100%;text-align:center;" />
+          </div>
+
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+            <button id="pomoStartBtn" class="btn btn-primary" onclick="togglePomoStudio()">▶ Başlat</button>
+            <button class="btn btn-outline btn-sm" onclick="skipPomoPhase()">Sonraki Aşama ⏭</button>
+            <button class="btn btn-outline btn-sm" onclick="resetPomoStudio()">Sıfırla</button>
+          </div>
+
+          <details style="text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:0.82rem;">
+            <summary style="cursor:pointer;font-weight:700;color:var(--plum);">⚙ Süreleri Düzenle (50-40-30 &amp; Molalar)</summary>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;">
+              <div><label style="font-size:0.72rem;">1. Tur (dk)</label><input id="cfgR1" type="text" value="50" style="width:100%;" /></div>
+              <div><label style="font-size:0.72rem;">2. Tur (dk)</label><input id="cfgR2" type="text" value="40" style="width:100%;" /></div>
+              <div><label style="font-size:0.72rem;">3. Tur (dk)</label><input id="cfgR3" type="text" value="30" style="width:100%;" /></div>
+              <div><label style="font-size:0.72rem;">1. Mola</label><input id="cfgB1" type="text" value="10" style="width:100%;" /></div>
+              <div><label style="font-size:0.72rem;">2. Mola</label><input id="cfgB2" type="text" value="10" style="width:100%;" /></div>
+              <div><label style="font-size:0.72rem;">3. Mola</label><input id="cfgB3" type="text" value="15" style="width:100%;" /></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:10px;align-items:center;flex-wrap:wrap;">
+              <label><input id="cfgAutoAdv" type="checkbox" checked /> Otomatik sonraki tura geç</label>
+              <label><input id="cfgSound" type="checkbox" checked /> Zil sesi</label>
+              <button class="btn btn-sm btn-primary" onclick="savePomoConfig()">Kaydet</button>
+            </div>
+          </details>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h3 class="serif" style="margin:0;color:var(--plum);font-size:1.35rem;">📊 Haftalık Odaklanma Grafiği</h3>
+              <span id="pomoTodaySummary" class="score-pill">Bugün: 0 dk (0 tur)</span>
+            </div>
+            <div id="pomoWeekChart" class="week-chart"></div>
+            <div id="pomoRecentLog" style="margin-top:12px;font-size:0.82rem;color:var(--muted);"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h3 class="serif" style="margin:0;color:var(--plum);font-size:1.35rem;">⚡ Aktif Hatırlama Kartları (Harf-i Cer &amp; Bağlaç)</h3>
+              <button class="btn btn-sm btn-outline" onclick="nextFlashcard()">Sonraki Kart →</button>
+            </div>
+            <div id="flashcardBox" class="flashcard-box" onclick="flipFlashcard()"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -256,11 +348,21 @@
 
   </main>
 
+  <!-- YÜZEN MİNİ POMODORO HAPI -->
+  <button id="floatingPomoPill" class="floating-pomo-pill hidden" onclick="switchMainMode('pomo')">
+    <span>🍅</span>
+    <span id="floatingPomoTime">50:00</span>
+  </button>
+
   <!-- MOBİL ALT NAVİGASYON (Redmi Telefon & Samsung Tablet) -->
   <nav class="mobile-bottom-nav">
     <button id="mobTabStudent" class="mob-nav-btn active" onclick="switchMainMode('student')">
       <span class="mob-nav-icon">🌸</span>
       <span>Soru</span>
+    </button>
+    <button id="mobTabPomo" class="mob-nav-btn" onclick="switchMainMode('pomo')">
+      <span class="mob-nav-icon">🍅</span>
+      <span>Odak</span>
     </button>
     <button id="mobTabPlanner" class="mob-nav-btn" onclick="switchMainMode('planner')">
       <span class="mob-nav-icon">🗓️</span>
@@ -274,15 +376,12 @@
       <span class="mob-nav-icon">🧭</span>
       <span>Koç</span>
     </button>
-    <button class="mob-nav-btn" onclick="openLetter()">
-      <span class="mob-nav-icon">💌</span>
-      <span>Mektup</span>
-    </button>
   </nav>
 
   <script src="data/exams_data.js"></script>
   <script src="data/strategy_engine.js"></script>
   <script src="data/planner_engine.js"></script>
+  <script src="data/pro_studio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

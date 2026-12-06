@@ -678,4 +678,143 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--r
 }
 .topic-status-btn.mastered { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
 
+/* Pro 50-40-30 Pomodoro Stüdyosu */
+.pomo-studio-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 920px) { .pomo-studio-grid { grid-template-columns: 1fr; } }
+
+.pomo-ring-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 10px auto 16px;
+}
+.pomo-ring-svg { transform: rotate(-90deg); width: 220px; height: 220px; }
+.pomo-ring-bg { fill: none; stroke: var(--bg-soft); stroke-width: 12; }
+.pomo-ring-fg {
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+}
+.pomo-ring-fg.break-mode { stroke: var(--ok); }
+.pomo-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pomo-big-time {
+  font-size: 2.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--plum);
+  line-height: 1;
+}
+.pomo-phase-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--plum-light);
+  margin-top: 6px;
+  background: var(--bg-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pomo-rounds-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.pomo-round-pill {
+  border: 1.5px solid var(--border);
+  background: #FFF;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pomo-round-pill.active {
+  background: var(--plum);
+  color: #FFF;
+  border-color: var(--plum);
+}
+.pomo-round-pill.done {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+/* Yüzen Mini Pomodoro Hapı (Soru çözerken görünür) */
+.floating-pomo-pill {
+  position: fixed;
+  right: 18px;
+  bottom: 78px;
+  z-index: 180;
+  background: linear-gradient(135deg, var(--plum), var(--plum-light));
+  color: #FFF;
+  border: 2px solid var(--rose-gold);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(125, 49, 82, 0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 821px) { .floating-pomo-pill { bottom: 20px; } }
+
+/* Aktif Hatırlama Flashcard */
+.flashcard-box {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FCEFF3 100%);
+  border: 2px solid var(--rose-gold);
+  border-radius: 20px;
+  padding: 26px 22px;
+  text-align: center;
+  cursor: pointer;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+.flashcard-box:hover { transform: translateY(-2px); }
+
+/* Haftalık Odak Çubuk Grafiği */
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 120px;
+  padding: 12px 6px 4px;
+  background: var(--bg);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+.week-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.week-bar {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, var(--plum), var(--rose-gold));
+  min-height: 4px;
+  transition: height 0.35s ease;
+}
+.week-bar-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
+
 .hidden { display: none !important; }

@@ -37,6 +37,11 @@
           topicStatus: p.topicStatus || {},
           habits: p.habits || {},
           planChecks: p.planChecks || {},
+          customTasks: p.customTasks || [],
+          customBooks: p.customBooks || [],
+          bookProgress: p.bookProgress || {},
+          pomoConfig: p.pomoConfig || { rounds: [50, 40, 30], breaks: [10, 10, 15], autoAdvance: true, soundEnabled: true },
+          pomoLog: p.pomoLog || [],
           letter: (isV3 && p.letter) ? p.letter : DEFAULT_LETTER,
           letterSeen: isV3 ? !!p.letterSeen : false
         };
@@ -44,7 +49,10 @@
     } catch (e) {}
     return {
       answers: {}, reviewBox: [], favorites: [], notes: {},
-      topicStatus: {}, habits: {}, planChecks: {}, letter: DEFAULT_LETTER, letterSeen: false
+      topicStatus: {}, habits: {}, planChecks: {}, customTasks: [],
+      customBooks: [], bookProgress: {},
+      pomoConfig: { rounds: [50, 40, 30], breaks: [10, 10, 15], autoAdvance: true, soundEnabled: true },
+      pomoLog: [], letter: DEFAULT_LETTER, letterSeen: false
     };
   }
 
@@ -172,11 +180,12 @@
   // --- Mod Geçişleri ---
   window.switchMainMode = function (mode) {
     activeMode = mode;
-    ['student', 'planner', 'topics', 'coach'].forEach(m => {
+    ['student', 'pomo', 'planner', 'topics', 'coach'].forEach(m => {
       document.getElementById('tab' + m.charAt(0).toUpperCase() + m.slice(1))?.classList.toggle('active', mode === m);
       document.getElementById('mobTab' + m.charAt(0).toUpperCase() + m.slice(1))?.classList.toggle('active', mode === m);
       document.getElementById(m + 'View')?.classList.toggle('hidden', mode !== m);
     });
+    if (mode === 'pomo') renderPomoStudio();
     if (mode === 'planner') renderPlannerView();
     if (mode === 'topics') renderTopicsView();
     if (mode === 'coach') renderCoachDashboard();
@@ -648,21 +657,35 @@
     const mins = parseInt(document.getElementById('dailyMinsSelect')?.value || '90', 10);
     const plan = window.generateSmartWeeklyPlan(sem, mins);
 
+    // Özel görevleri ilgili günlere ekle
+    const customByDay = {};
+    for (const ct of state.customTasks) {
+      if (!customByDay[ct.day]) customByDay[ct.day] = [];
+      customByDay[ct.day].push(ct);
+    }
+
     let totalBlocks = 0, doneBlocks = 0;
     const planEl = document.getElementById('weeklyPlanList');
     if (planEl) {
       planEl.innerHTML = plan.map(d => {
-        const blocksHtml = d.blocks.map(b => {
+        const allBlocks = [...(customByDay[d.day] || []), ...d.blocks];
+        const blocksHtml = allBlocks.map(b => {
           totalBlocks++;
           const done = !!state.planChecks[b.id];
           if (done) doneBlocks++;
+          const delBtn = b.isCustom
+            ? `<button onclick="event.stopPropagation();deleteCustomTask('${b.id}')" style="margin-left:auto;border:none;background:none;color:var(--err);cursor:pointer;font-size:0.85rem;">✕</button>`
+            : '';
           return `
             <div onclick="togglePlanBlock('${b.id}')" style="cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:11px;border:1.5px solid ${done ? 'var(--ok)' : 'var(--border)'};background:${done ? 'var(--ok-bg)' : '#FFF'};margin-top:7px;">
               <span style="font-size:1rem;line-height:1.2;">${done ? '✅' : '⬜'}</span>
-              <div>
-                <div style="font-weight:700;font-size:0.85rem;color:${done ? 'var(--ok)' : 'var(--ink)'};${done ? 'text-decoration:line-through;' : ''}">${b.title}</div>
-                <div style="font-size:0.76rem;color:var(--muted);">${b.detail}</div>
+              <div style="flex:1;">
+                <div style="font-weight:700;font-size:0.85rem;color:${done ? 'var(--ok)' : 'var(--ink)'};${done ? 'text-decoration:line-through;' : ''}">
+                  ${b.isCustom ? '<span style="color:var(--plum-light);">[Özel]</span> ' : ''}${b.title}
+                </div>
+                <div style="font-size:0.76rem;color:var(--muted);">${b.detail || ''}</div>
               </div>
+              ${delBtn}
             </div>`;
         }).join('');
         return `
@@ -680,20 +703,95 @@
     const pill = document.getElementById('weeklyPlanProgressPill');
     if (pill) pill.textContent = `Haftalık İlerleme: %${pct} (${doneBlocks}/${totalBlocks})`;
 
+    const allBooks = [...state.customBooks, ...window.BOOK_LIBRARY];
     const libEl = document.getElementById('bookLibraryList');
     if (libEl) {
-      libEl.innerHTML = window.BOOK_LIBRARY.map(bk => `
+      libEl.innerHTML = allBooks.map(bk => {
+        const maxU = bk.totalUnits || 12;
+        const curU = state.bookProgress[bk.id] || 0;
+        const bPct = Math.min(100, Math.round((curU / maxU) * 100));
+        return `
         <div style="border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:11px;background:#FFFDFD;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
             <span style="font-size:0.74rem;font-weight:700;background:var(--bg-soft);color:var(--plum);padding:3px 10px;border-radius:999px;">${bk.badge}</span>
             <span style="font-size:0.74rem;font-weight:700;color:var(--ok);">${bk.ydsImpact}</span>
           </div>
           <div style="font-weight:700;color:var(--ink);font-size:0.93rem;">${bk.title}</div>
-          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">${bk.author}</div>
-          <div style="font-size:0.82rem;color:#3E2F36;margin-bottom:5px;"><strong>Nasıl Kullanmalı:</strong> ${bk.howToUse}</div>
-          <div style="font-size:0.78rem;color:var(--err);"><strong>Zaman Kaybını Önle:</strong> ${bk.skipRule}</div>
-        </div>
-      `).join('');
+          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">${bk.author || 'Kişisel Kaynak'}</div>
+          ${bk.howToUse ? `<div style="font-size:0.81rem;color:#3E2F36;margin-bottom:4px;"><strong>Nasıl Kullanmalı:</strong> ${bk.howToUse}</div>` : ''}
+          ${bk.skipRule ? `<div style="font-size:0.77rem;color:var(--err);margin-bottom:8px;"><strong>Zaman Kaybını Önle:</strong> ${bk.skipRule}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+            <div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${bPct}%;"></div></div>
+            <span style="font-size:0.76rem;font-weight:700;color:var(--plum);">${curU}/${maxU} ünite</span>
+            <button class="btn btn-sm btn-outline" style="padding:3px 9px;" onclick="stepBook('${bk.id}', -1, ${maxU})">−</button>
+            <button class="btn btn-sm btn-primary" style="padding:3px 9px;" onclick="stepBook('${bk.id}', 1, ${maxU})">+</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  };
+
+  window.addCustomPlanTask = function () {
+    const day = document.getElementById('newTaskDay').value;
+    const title = document.getElementById('newTaskTitle').value.trim();
+    const detail = document.getElementById('newTaskDetail').value.trim();
+    if (!title) return;
+    state.customTasks.push({ id: 'ct_' + Date.now(), day, title, detail, isCustom: true });
+    document.getElementById('newTaskTitle').value = '';
+    document.getElementById('newTaskDetail').value = '';
+    saveState();
+    renderPlannerView();
+  };
+
+  window.deleteCustomTask = function (id) {
+    state.customTasks = state.customTasks.filter(t => t.id !== id);
+    saveState();
+    renderPlannerView();
+  };
+
+  window.addCustomBook = function () {
+    const title = document.getElementById('newBookTitle').value.trim();
+    const units = parseInt(document.getElementById('newBookUnits').value.trim() || '12', 10) || 12;
+    if (!title) return;
+    state.customBooks.unshift({
+      id: 'cb_' + Date.now(),
+      title,
+      author: 'Özel Eklenen Kaynak',
+      badge: '📌 Eklenen Kaynak',
+      ydsImpact: 'Kişisel Hedef',
+      totalUnits: units
+    });
+    document.getElementById('newBookTitle').value = '';
+    document.getElementById('newBookUnits').value = '';
+    saveState();
+    renderPlannerView();
+  };
+
+  window.stepBook = function (id, delta, maxU) {
+    const cur = state.bookProgress[id] || 0;
+    state.bookProgress[id] = Math.max(0, Math.min(maxU, cur + delta));
+    saveState();
+    renderPlannerView();
+  };
+
+  window.exportCustomPlan = function () {
+    const payload = JSON.stringify({ customTasks: state.customTasks, customBooks: state.customBooks });
+    if (navigator.clipboard) navigator.clipboard.writeText(payload).catch(() => {});
+    prompt('Bu plan kodunu kopyalayıp Merve’nin cihazındaki "Plan Yükle"ye yapıştırabilirsin:', payload);
+  };
+
+  window.importCustomPlanPrompt = function () {
+    const raw = prompt('Eren’in paylaştığı plan kodunu buraya yapıştır:');
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.customTasks)) state.customTasks = parsed.customTasks;
+      if (Array.isArray(parsed.customBooks)) state.customBooks = parsed.customBooks;
+      saveState();
+      renderPlannerView();
+      alert('Haftalık plan başarıyla yüklendi 🌸');
+    } catch (e) {
+      alert('Plan kodu okunamadı, lütfen eksiksiz yapıştırdığından emin ol.');
     }
   };
 
@@ -701,6 +799,215 @@
     state.planChecks[blockId] = !state.planChecks[blockId];
     saveState();
     renderPlannerView();
+  };
+
+  // --- 50-40-30 Akıllı Pomodoro Stüdyosu & Aktif Hatırlama ---
+  let pomoRoundIdx = 0; // 0, 1, 2
+  let pomoIsBreak = false;
+  let pomoSecondsLeft = (state.pomoConfig?.rounds?.[0] || 50) * 60;
+  let pomoTotalPhaseSecs = pomoSecondsLeft;
+  let pomoRunning = false;
+  let pomoInterval = null;
+  let flashIdx = 0;
+  let flashFlipped = false;
+
+  function updatePomoUI() {
+    const mins = Math.floor(pomoSecondsLeft / 60);
+    const secs = pomoSecondsLeft % 60;
+    const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    const bigEl = document.getElementById('pomoBigTime');
+    if (bigEl) bigEl.textContent = timeStr;
+
+    const floatEl = document.getElementById('floatingPomoPill');
+    const floatTime = document.getElementById('floatingPomoTime');
+    if (floatEl && floatTime) {
+      floatTime.textContent = `${pomoIsBreak ? 'Mola' : `${pomoRoundIdx + 1}. Tur`} · ${timeStr}`;
+      floatEl.classList.toggle('hidden', !pomoRunning && activeMode === 'pomo');
+      if (pomoRunning) floatEl.classList.remove('hidden');
+    }
+
+    const phaseEl = document.getElementById('pomoPhaseTag');
+    if (phaseEl) {
+      const rMin = state.pomoConfig.rounds[pomoRoundIdx];
+      const bMin = state.pomoConfig.breaks[pomoRoundIdx];
+      phaseEl.textContent = pomoIsBreak
+        ? `${pomoRoundIdx + 1}. Mola (${bMin} dk) ☕`
+        : `${pomoRoundIdx + 1}. Tur · Odaklanma (${rMin} dk) 🌸`;
+    }
+
+    const ring = document.getElementById('pomoRingFg');
+    if (ring && pomoTotalPhaseSecs > 0) {
+      const C = 603.19;
+      const frac = pomoSecondsLeft / pomoTotalPhaseSecs;
+      ring.style.strokeDashoffset = String(C * (1 - frac));
+      ring.classList.toggle('break-mode', pomoIsBreak);
+    }
+
+    const roundsBar = document.getElementById('pomoRoundsBar');
+    if (roundsBar) {
+      roundsBar.innerHTML = state.pomoConfig.rounds.map((rm, idx) => {
+        let cls = 'pomo-round-pill';
+        if (idx === pomoRoundIdx) cls += ' active';
+        else if (idx < pomoRoundIdx) cls += ' done';
+        return `<button class="${cls}" onclick="selectPomoRound(${idx})">${idx + 1}. Tur (${rm} dk)</button>`;
+      }).join('');
+    }
+  }
+
+  window.selectPomoRound = function (idx) {
+    clearInterval(pomoInterval);
+    pomoRunning = false;
+    pomoRoundIdx = idx;
+    pomoIsBreak = false;
+    pomoSecondsLeft = (state.pomoConfig.rounds[idx] || 40) * 60;
+    pomoTotalPhaseSecs = pomoSecondsLeft;
+    const btn = document.getElementById('pomoStartBtn');
+    if (btn) btn.textContent = '▶ Başlat';
+    updatePomoUI();
+  };
+
+  function completeCurrentPomoPhase() {
+    if (state.pomoConfig.soundEnabled) window.playChime();
+    if (!pomoIsBreak) {
+      const minsDone = state.pomoConfig.rounds[pomoRoundIdx] || 50;
+      const topic = document.getElementById('pomoTopicInput')?.value.trim() || 'YDS Arapça Odak';
+      state.pomoLog.push({ date: todayKey(), minutes: minsDone, round: pomoRoundIdx + 1, topic, ts: Date.now() });
+      saveState();
+      pomoIsBreak = true;
+      pomoSecondsLeft = (state.pomoConfig.breaks[pomoRoundIdx] || 10) * 60;
+    } else {
+      pomoIsBreak = false;
+      pomoRoundIdx = (pomoRoundIdx + 1) % state.pomoConfig.rounds.length;
+      pomoSecondsLeft = (state.pomoConfig.rounds[pomoRoundIdx] || 50) * 60;
+    }
+    pomoTotalPhaseSecs = pomoSecondsLeft;
+    if (!state.pomoConfig.autoAdvance) {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      const btn = document.getElementById('pomoStartBtn');
+      if (btn) btn.textContent = '▶ Başlat';
+    }
+    renderPomoStats();
+    updatePomoUI();
+  }
+
+  window.togglePomoStudio = function () {
+    const btn = document.getElementById('pomoStartBtn');
+    if (pomoRunning) {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      if (btn) btn.textContent = '▶ Devam Et';
+    } else {
+      pomoRunning = true;
+      if (btn) btn.textContent = '⏸ Duraklat';
+      pomoInterval = setInterval(() => {
+        if (pomoSecondsLeft > 0) {
+          pomoSecondsLeft--;
+          updatePomoUI();
+        } else {
+          completeCurrentPomoPhase();
+        }
+      }, 1000);
+    }
+    updatePomoUI();
+  };
+
+  window.skipPomoPhase = function () {
+    completeCurrentPomoPhase();
+  };
+
+  window.resetPomoStudio = function () {
+    window.selectPomoRound(0);
+  };
+
+  window.savePomoConfig = function () {
+    const r1 = Math.max(1, parseInt(document.getElementById('cfgR1').value, 10) || 50);
+    const r2 = Math.max(1, parseInt(document.getElementById('cfgR2').value, 10) || 40);
+    const r3 = Math.max(1, parseInt(document.getElementById('cfgR3').value, 10) || 30);
+    const b1 = Math.max(1, parseInt(document.getElementById('cfgB1').value, 10) || 10);
+    const b2 = Math.max(1, parseInt(document.getElementById('cfgB2').value, 10) || 10);
+    const b3 = Math.max(1, parseInt(document.getElementById('cfgB3').value, 10) || 15);
+    state.pomoConfig = {
+      rounds: [r1, r2, r3],
+      breaks: [b1, b2, b3],
+      autoAdvance: !!document.getElementById('cfgAutoAdv').checked,
+      soundEnabled: !!document.getElementById('cfgSound').checked
+    };
+    saveState();
+    window.selectPomoRound(0);
+  };
+
+  function renderPomoStats() {
+    const t = todayKey();
+    const todayLogs = state.pomoLog.filter(l => l.date === t);
+    const todayMins = todayLogs.reduce((s, l) => s + l.minutes, 0);
+    const sumEl = document.getElementById('pomoTodaySummary');
+    if (sumEl) sumEl.textContent = `Bugün: ${todayMins} dk (${todayLogs.length} tur)`;
+
+    const chartEl = document.getElementById('pomoWeekChart');
+    if (chartEl) {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const k = d.toISOString().slice(0, 10);
+        const m = state.pomoLog.filter(l => l.date === k).reduce((s, l) => s + l.minutes, 0);
+        days.push({ lbl: k.slice(5), mins: m });
+      }
+      const maxM = Math.max(120, ...days.map(x => x.mins));
+      chartEl.innerHTML = days.map(d => {
+        const hPct = Math.max(5, Math.round((d.mins / maxM) * 100));
+        return `<div class="week-bar-col">
+          <span style="font-size:0.65rem;color:var(--plum);font-weight:700;">${d.mins || ''}</span>
+          <div class="week-bar" style="height:${hPct}%;"></div>
+          <span class="week-bar-lbl">${d.lbl}</span>
+        </div>`;
+      }).join('');
+    }
+
+    const logEl = document.getElementById('pomoRecentLog');
+    if (logEl) {
+      const recent = state.pomoLog.slice(-4).reverse();
+      logEl.innerHTML = recent.length
+        ? '<strong>Son Seanslar:</strong> ' + recent.map(r => `${r.topic} (${r.minutes} dk)`).join(' · ')
+        : 'İlk 50 dakikalık turunu başlattığında verilerin burada korunur 🌸';
+    }
+  }
+
+  function renderFlashcard() {
+    const box = document.getElementById('flashcardBox');
+    if (!box || !window.ACTIVE_RECALL_DECK) return;
+    const card = window.ACTIVE_RECALL_DECK[flashIdx % window.ACTIVE_RECALL_DECK.length];
+    if (!flashFlipped) {
+      box.innerHTML = `
+        <span style="font-size:0.74rem;font-weight:700;color:var(--plum-light);background:var(--bg-soft);padding:3px 10px;border-radius:999px;margin-bottom:10px;">${card.cat}</span>
+        <div class="arabic" style="font-size:2rem;text-align:center;color:var(--plum);">${card.ar}</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:10px;">Anlamını görmek için karta dokun ✿</div>
+      `;
+    } else {
+      box.innerHTML = `
+        <div style="font-weight:700;font-size:1.1rem;color:var(--plum);margin-bottom:8px;">${card.tr}</div>
+        <div class="arabic" style="font-size:1.25rem;text-align:center;color:var(--ink);">${card.ex}</div>
+      `;
+    }
+  }
+
+  window.flipFlashcard = function () { flashFlipped = !flashFlipped; renderFlashcard(); };
+  window.nextFlashcard = function () { flashIdx = (flashIdx + 1) % window.ACTIVE_RECALL_DECK.length; flashFlipped = false; renderFlashcard(); };
+
+  window.renderPomoStudio = function () {
+    document.getElementById('cfgR1').value = state.pomoConfig.rounds[0];
+    document.getElementById('cfgR2').value = state.pomoConfig.rounds[1];
+    document.getElementById('cfgR3').value = state.pomoConfig.rounds[2];
+    document.getElementById('cfgB1').value = state.pomoConfig.breaks[0];
+    document.getElementById('cfgB2').value = state.pomoConfig.breaks[1];
+    document.getElementById('cfgB3').value = state.pomoConfig.breaks[2];
+    document.getElementById('cfgAutoAdv').checked = state.pomoConfig.autoAdvance;
+    document.getElementById('cfgSound').checked = state.pomoConfig.soundEnabled;
+    updatePomoUI();
+    renderPomoStats();
+    renderFlashcard();
   };
 
   function init() {
