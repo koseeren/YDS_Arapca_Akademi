@@ -1063,6 +1063,15 @@
       ${window.YDS_CATEGORIES.map(c => `<option value="${c.id}">${c.name} (${c.range[0]}–${c.range[1]})</option>`).join('')}
     `;
 
+    if (window.RETRO_STICKERS) {
+      const sL = document.getElementById('stickerLetterLeft');
+      const sR = document.getElementById('stickerLetterRight');
+      const sK = document.getElementById('stickerCountdownKey');
+      if (sL) sL.innerHTML = window.RETRO_STICKERS.quill;
+      if (sR) sR.innerHTML = window.RETRO_STICKERS.flower;
+      if (sK) sK.innerHTML = window.RETRO_STICKERS.key;
+    }
+
     renderExamCountdown();
     renderLetter();
     if (state.letterSeen) document.getElementById('letterOverlay').classList.add('hidden');

@@ -13,9 +13,16 @@
 
   <!-- AÇILIŞ MEKTUBU KATMANI -->
   <div id="letterOverlay" class="letter-overlay">
-    <div class="envelope-card">
-      <div class="wax-seal">♡</div>
+    <div class="envelope-card" style="position:relative;">
+      <div class="washi-tape"></div>
+      <div class="washi-tape kraft"></div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:8px;">
+        <span id="stickerLetterLeft" class="retro-sticker"></span>
+        <div class="wax-seal" style="margin:0;">♡</div>
+        <span id="stickerLetterRight" class="retro-sticker"></span>
+      </div>
       <div class="letter-tag">İlahiyat 3'ten Yüksek Lisansa · Sana Özel</div>
+      <div style="text-align:center;margin-bottom:8px;"><span class="retro-label-tape">take it slow · gentle days</span></div>
 
       <div id="letterReadView">
         <h2 id="letterToDisplay" class="letter-title"></h2>
@@ -71,20 +78,24 @@
   <main class="container">
 
     <!-- E-YDS 2027/7 GERİ SAYIM & BAŞVURU TAKVİMİ -->
-    <div id="examCountdownBanner" class="daily-strip" style="background:linear-gradient(120deg,#FFF5F8 0%,#F9E6DF 55%,#F2ECF9 100%);border-color:var(--rose-gold);margin-bottom:12px;">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="color:var(--plum);font-size:0.95rem;">🎯 Hedef: Arapça e-YDS (2027/7 – Arapça/Rusça)</strong>
-          <span id="countdownDaysBadge" class="score-pill" style="background:var(--plum);color:#FFF;border-color:var(--plum);">Hesaplanıyor...</span>
-        </div>
-        <div style="font-size:0.78rem;color:#4D3A43;margin-top:4px;">
-          <strong>Sınav:</strong> 3 Temmuz 2027 &nbsp;·&nbsp; <strong>Başvuru:</strong> 15–24 Haziran 2027 (<span id="appCountdownText"></span>)
-        </div>
-        <div style="font-size:0.74rem;color:var(--err);font-weight:600;margin-top:2px;">
-          ⚠️ Not: e-YDS başvurularında kontenjan dolunca kayıtlar erken kapanabilir; geç başvuru günü bulunmaz!
+    <div id="examCountdownBanner" class="daily-strip" style="position:relative;background:linear-gradient(120deg,#FFF8F3 0%,#F5E6D6 55%,#F3E7EE 100%);border-color:var(--rose-gold);margin-bottom:14px;">
+      <div class="washi-tape sage" style="left:16px;"></div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span id="stickerCountdownKey" class="retro-sticker"></span>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--plum);font-size:0.95rem;">Hedef: Arapça e-YDS (2027/7 – Arapça/Rusça)</strong>
+            <span id="countdownDaysBadge" class="score-pill" style="background:var(--plum);color:#FFF;border-color:var(--plum);">Hesaplanıyor...</span>
+          </div>
+          <div style="font-size:0.78rem;color:#4D3A43;margin-top:4px;">
+            <strong>Sınav:</strong> 3 Temmuz 2027 &nbsp;·&nbsp; <strong>Başvuru:</strong> 15–24 Haziran 2027 (<span id="appCountdownText"></span>)
+          </div>
+          <div style="font-size:0.74rem;color:var(--err);font-weight:600;margin-top:2px;">
+            ⚠️ Not: e-YDS başvurularında kontenjan dolunca kayıtlar erken kapanabilir; geç başvuru günü bulunmaz!
+          </div>
         </div>
       </div>
-      <div id="countdownPaceBox" style="background:#FFF;border:1px solid var(--border);border-radius:12px;padding:8px 13px;font-size:0.78rem;color:var(--plum);font-weight:600;"></div>
+      <div id="countdownPaceBox" style="background:#FFFDF9;border:1px dashed var(--gold);border-radius:12px;padding:8px 13px;font-size:0.78rem;color:var(--plum);font-weight:600;"></div>
     </div>
 
     <!-- GÜNLÜK MİKRO HEDEF ŞERİDİ -->
@@ -399,6 +410,7 @@
   <script src="data/strategy_engine.js"></script>
   <script src="data/planner_engine.js"></script>
   <script src="data/pro_studio.js"></script>
+  <script src="data/retro_stickers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,22 +1,23 @@
 :root {
-  --bg: #FFF8FA;
-  --bg-soft: #FCEFF3;
-  --surface: #FFFFFF;
-  --plum: #7D3152;
-  --plum-light: #9D486D;
-  --rose-gold: #D48C9E;
-  --gold: #C99778;
-  --gold-soft: #F9E6DF;
-  --lavender: #F2ECF9;
-  --ink: #2D2228;
-  --muted: #7C6872;
-  --border: #F0D8E0;
-  --ok: #2A8C64;
-  --ok-bg: #E7F7F0;
-  --err: #C9405B;
+  --bg: #F7F0E6;
+  --bg-soft: #F9EBF0;
+  --surface: #FFFDF9;
+  --kraft: #EFE2CF;
+  --plum: #6E2B46;
+  --plum-light: #934563;
+  --rose-gold: #CF899A;
+  --gold: #B88B61;
+  --gold-soft: #F7E8DA;
+  --lavender: #EFE8F6;
+  --ink: #342429;
+  --muted: #78626B;
+  --border: #E5D4C8;
+  --ok: #2D8560;
+  --ok-bg: #E7F6EF;
+  --err: #B83A52;
   --err-bg: #FDECEF;
-  --shadow: 0 10px 30px rgba(125, 49, 82, 0.08);
-  --radius: 20px;
+  --shadow: 0 2px 0 #E7D8C8, 0 6px 0 #F1E6D9, 0 14px 32px rgba(92, 48, 58, 0.10);
+  --radius: 18px;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,10 +29,11 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.6;
   background-image:
-    radial-gradient(circle at 10% 8%, rgba(244, 194, 210, 0.25) 0%, transparent 40%),
-    radial-gradient(circle at 90% 85%, rgba(216, 191, 238, 0.22) 0%, transparent 45%);
+    radial-gradient(circle at 12% 10%, rgba(232, 184, 198, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(212, 190, 160, 0.25) 0%, transparent 45%),
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(185, 155, 145, 0.06) 28px);
   min-height: 100vh;
-  padding-bottom: 76px; /* Mobil alt bar boşluğu */
+  padding-bottom: 78px;
 }
 
 .serif { font-family: Georgia, 'Times New Roman', serif; }
@@ -817,32 +819,106 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--r
 }
 .week-bar-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); }
 
-/* Ajanda & Günlük Defteri Havası + Sayfa Çevirme Animasyonu */
+/* Retro Ajanda, Washi Tape, Çıkartmalar ve Geniş Kapsamlı Sayfa Animasyonları */
 main.container {
-  background-image: radial-gradient(rgba(190, 145, 165, 0.14) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(165, 130, 120, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 .card {
   position: relative;
-  border-left: 4px solid rgba(212, 140, 158, 0.55);
-  box-shadow: 0 10px 28px rgba(125, 49, 82, 0.07), -3px 0 0 rgba(255, 255, 255, 0.85) inset;
+  border-left: 5px solid rgba(207, 137, 154, 0.65);
+  box-shadow: var(--shadow);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FBF5EC 100%);
 }
 
+/* Washi Tape (Dekoratif Kağıt Bant) */
+.washi-tape {
+  position: absolute;
+  top: -11px;
+  left: 24px;
+  width: 96px;
+  height: 22px;
+  background: rgba(218, 165, 178, 0.62);
+  border-left: 2px dotted rgba(255,255,255,0.65);
+  border-right: 2px dotted rgba(255,255,255,0.65);
+  transform: rotate(-3deg);
+  box-shadow: 0 2px 5px rgba(80, 45, 50, 0.12);
+  pointer-events: none;
+  z-index: 5;
+}
+.washi-tape.kraft {
+  background: rgba(204, 175, 138, 0.62);
+  transform: rotate(2.5deg);
+  left: auto;
+  right: 28px;
+}
+.washi-tape.sage {
+  background: rgba(162, 185, 166, 0.58);
+  transform: rotate(-1.8deg);
+}
+
+/* Daktilo Etiket Bantları ("take it slow", "gentle days") */
+.retro-label-tape {
+  display: inline-block;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #4D382E;
+  background: #EFE3D0;
+  border: 1px dashed #B99B7B;
+  padding: 3px 10px;
+  border-radius: 4px;
+  transform: rotate(-1.5deg);
+  box-shadow: 2px 2px 0 rgba(140, 105, 78, 0.18);
+}
+
+/* Yüzen Retro Çıkartmalar */
+.retro-sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 6px rgba(70, 40, 35, 0.18));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: stickerFloat 5.5s ease-in-out infinite;
+}
+.retro-sticker:hover {
+  transform: scale(1.12) rotate(4deg);
+}
+@keyframes stickerFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.8deg); }
+}
+
+/* Sayfa Çevirme & Defter Açılış Animasyonları */
 @keyframes pageTurnIn {
   0% {
     opacity: 0;
-    transform: perspective(1200px) rotateY(-5deg) translateX(22px) scale(0.99);
+    transform: perspective(1400px) rotateY(-8deg) translateX(28px) scale(0.985);
+    filter: brightness(0.96);
+  }
+  60% {
+    opacity: 1;
   }
   100% {
     opacity: 1;
-    transform: perspective(1200px) rotateY(0deg) translateX(0) scale(1);
+    transform: perspective(1400px) rotateY(0deg) translateX(0) scale(1);
+    filter: brightness(1);
   }
 }
 
 .page-turn-in {
   transform-origin: left center;
-  animation: pageTurnIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pageTurnIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes paperSlideIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.paper-slide-in {
+  animation: paperSlideIn 0.28s ease-out;
 }
 
 .hidden { display: none !important; }
