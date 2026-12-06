@@ -55,6 +55,7 @@
 
       <div class="mode-tabs">
         <button id="tabStudent" class="mode-tab active" onclick="switchMainMode('student')">🌸 Soru Çöz</button>
+        <button id="tabPlanner" class="mode-tab" onclick="switchMainMode('planner')">🗓️ Plan &amp; Kitaplık</button>
         <button id="tabTopics" class="mode-tab" onclick="switchMainMode('topics')">🎀 Konu Takibi</button>
         <button id="tabCoach" class="mode-tab" onclick="switchMainMode('coach')">🧭 Koç &amp; Oran</button>
       </div>
@@ -155,6 +156,44 @@
       </div>
     </section>
 
+    <!-- AKILLI PLANLAYICI & KİTAPLIK SEKMESİ -->
+    <section id="plannerView" class="hidden">
+      <div class="controls-card">
+        <div class="control-group">
+          <label for="semesterModeSelect">Dönem Yoğunluğu:</label>
+          <select id="semesterModeSelect" onchange="renderPlannerView()">
+            <option value="normal">Normal Fakülte Haftası</option>
+            <option value="exam">Vize / Final Haftası (Mikro Koruma)</option>
+            <option value="camp">Tatil / Yoğun Kamp</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="dailyMinsSelect">Günlük Süre:</label>
+          <select id="dailyMinsSelect" onchange="renderPlannerView()">
+            <option value="45">45 Dk (Yoğun Gün)</option>
+            <option value="90" selected>90 Dk (İdeal Tempo)</option>
+            <option value="150">150 Dk (Tam Kamp)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span id="weeklyPlanProgressPill" class="score-pill">Haftalık İlerleme: %0</span>
+        </div>
+      </div>
+
+      <div class="coach-grid">
+        <div class="card">
+          <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.55rem;">🗓️ Kişisel Haftalık Çalışma Planın</h2>
+          <p style="margin:0 0 14px;font-size:0.84rem;color:var(--muted);">Tamamladığın her bloğa dokunarak işaretle; plan fakülte yoğunluğuna göre otomatik güncellenir.</p>
+          <div id="weeklyPlanList"></div>
+        </div>
+        <div class="card">
+          <h2 class="serif" style="margin:0 0 6px;color:var(--plum);font-size:1.55rem;">📚 Kitaplığının YDS Yol Haritası</h2>
+          <p style="margin:0 0 14px;font-size:0.84rem;color:var(--muted);">Kitaplığındaki eserlerin YDS’ye doğrudan etkisine göre öncelik sırası:</p>
+          <div id="bookLibraryList"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- KONU TAKİBİ SEKMESİ -->
     <section id="topicsView" class="hidden">
       <div class="card">
@@ -221,24 +260,29 @@
   <nav class="mobile-bottom-nav">
     <button id="mobTabStudent" class="mob-nav-btn active" onclick="switchMainMode('student')">
       <span class="mob-nav-icon">🌸</span>
-      <span>Soru Çöz</span>
+      <span>Soru</span>
+    </button>
+    <button id="mobTabPlanner" class="mob-nav-btn" onclick="switchMainMode('planner')">
+      <span class="mob-nav-icon">🗓️</span>
+      <span>Plan</span>
     </button>
     <button id="mobTabTopics" class="mob-nav-btn" onclick="switchMainMode('topics')">
       <span class="mob-nav-icon">🎀</span>
-      <span>Konu Takibi</span>
+      <span>Konular</span>
     </button>
     <button id="mobTabCoach" class="mob-nav-btn" onclick="switchMainMode('coach')">
       <span class="mob-nav-icon">🧭</span>
-      <span>Oran &amp; Koç</span>
+      <span>Koç</span>
     </button>
     <button class="mob-nav-btn" onclick="openLetter()">
       <span class="mob-nav-icon">💌</span>
-      <span>Mektubum</span>
+      <span>Mektup</span>
     </button>
   </nav>
 
   <script src="data/exams_data.js"></script>
   <script src="data/strategy_engine.js"></script>
+  <script src="data/planner_engine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

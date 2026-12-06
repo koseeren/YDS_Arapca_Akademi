@@ -36,6 +36,7 @@
           notes: p.notes || {},
           topicStatus: p.topicStatus || {},
           habits: p.habits || {},
+          planChecks: p.planChecks || {},
           letter: (isV3 && p.letter) ? p.letter : DEFAULT_LETTER,
           letterSeen: isV3 ? !!p.letterSeen : false
         };
@@ -43,7 +44,7 @@
     } catch (e) {}
     return {
       answers: {}, reviewBox: [], favorites: [], notes: {},
-      topicStatus: {}, habits: {}, letter: DEFAULT_LETTER, letterSeen: false
+      topicStatus: {}, habits: {}, planChecks: {}, letter: DEFAULT_LETTER, letterSeen: false
     };
   }
 
@@ -171,11 +172,12 @@
   // --- Mod Geçişleri ---
   window.switchMainMode = function (mode) {
     activeMode = mode;
-    ['student', 'topics', 'coach'].forEach(m => {
+    ['student', 'planner', 'topics', 'coach'].forEach(m => {
       document.getElementById('tab' + m.charAt(0).toUpperCase() + m.slice(1))?.classList.toggle('active', mode === m);
       document.getElementById('mobTab' + m.charAt(0).toUpperCase() + m.slice(1))?.classList.toggle('active', mode === m);
       document.getElementById(m + 'View')?.classList.toggle('hidden', mode !== m);
     });
+    if (mode === 'planner') renderPlannerView();
     if (mode === 'topics') renderTopicsView();
     if (mode === 'coach') renderCoachDashboard();
   };
@@ -638,6 +640,67 @@
       state.answers = {}; state.reviewBox = []; state.favorites = []; state.notes = {};
       saveState(); renderWorkspace(); renderCoachDashboard();
     }
+  };
+
+  // --- Akıllı Planlayıcı & Kitaplık ---
+  window.renderPlannerView = function () {
+    const sem = document.getElementById('semesterModeSelect')?.value || 'normal';
+    const mins = parseInt(document.getElementById('dailyMinsSelect')?.value || '90', 10);
+    const plan = window.generateSmartWeeklyPlan(sem, mins);
+
+    let totalBlocks = 0, doneBlocks = 0;
+    const planEl = document.getElementById('weeklyPlanList');
+    if (planEl) {
+      planEl.innerHTML = plan.map(d => {
+        const blocksHtml = d.blocks.map(b => {
+          totalBlocks++;
+          const done = !!state.planChecks[b.id];
+          if (done) doneBlocks++;
+          return `
+            <div onclick="togglePlanBlock('${b.id}')" style="cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:11px;border:1.5px solid ${done ? 'var(--ok)' : 'var(--border)'};background:${done ? 'var(--ok-bg)' : '#FFF'};margin-top:7px;">
+              <span style="font-size:1rem;line-height:1.2;">${done ? '✅' : '⬜'}</span>
+              <div>
+                <div style="font-weight:700;font-size:0.85rem;color:${done ? 'var(--ok)' : 'var(--ink)'};${done ? 'text-decoration:line-through;' : ''}">${b.title}</div>
+                <div style="font-size:0.76rem;color:var(--muted);">${b.detail}</div>
+              </div>
+            </div>`;
+        }).join('');
+        return `
+          <div style="margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:var(--plum);font-size:0.95rem;">${d.day}</strong>
+              <span style="font-size:0.74rem;font-weight:700;color:var(--plum-light);background:var(--bg-soft);padding:3px 9px;border-radius:999px;">${d.theme}</span>
+            </div>
+            ${blocksHtml}
+          </div>`;
+      }).join('');
+    }
+
+    const pct = totalBlocks > 0 ? Math.round((doneBlocks / totalBlocks) * 100) : 0;
+    const pill = document.getElementById('weeklyPlanProgressPill');
+    if (pill) pill.textContent = `Haftalık İlerleme: %${pct} (${doneBlocks}/${totalBlocks})`;
+
+    const libEl = document.getElementById('bookLibraryList');
+    if (libEl) {
+      libEl.innerHTML = window.BOOK_LIBRARY.map(bk => `
+        <div style="border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:11px;background:#FFFDFD;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+            <span style="font-size:0.74rem;font-weight:700;background:var(--bg-soft);color:var(--plum);padding:3px 10px;border-radius:999px;">${bk.badge}</span>
+            <span style="font-size:0.74rem;font-weight:700;color:var(--ok);">${bk.ydsImpact}</span>
+          </div>
+          <div style="font-weight:700;color:var(--ink);font-size:0.93rem;">${bk.title}</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">${bk.author}</div>
+          <div style="font-size:0.82rem;color:#3E2F36;margin-bottom:5px;"><strong>Nasıl Kullanmalı:</strong> ${bk.howToUse}</div>
+          <div style="font-size:0.78rem;color:var(--err);"><strong>Zaman Kaybını Önle:</strong> ${bk.skipRule}</div>
+        </div>
+      `).join('');
+    }
+  };
+
+  window.togglePlanBlock = function (blockId) {
+    state.planChecks[blockId] = !state.planChecks[blockId];
+    saveState();
+    renderPlannerView();
   };
 
   function init() {
